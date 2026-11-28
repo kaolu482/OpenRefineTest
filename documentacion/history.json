@@ -1,0 +1,383 @@
+[
+  {
+    "op": "core/mass-edit",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "autor",
+    "expression": "value",
+    "edits": [
+      {
+        "from": [
+          "Umberto Eco",
+          "eco umberto"
+        ],
+        "fromBlank": false,
+        "fromError": false,
+        "to": "Umberto Eco"
+      },
+      {
+        "from": [
+          "Gabriel Garcia Marquez",
+          "Gabriel García Márquez"
+        ],
+        "fromBlank": false,
+        "fromError": false,
+        "to": "Gabriel García Márquez"
+      },
+      {
+        "from": [
+          "Ende Michael",
+          "Michael Ende"
+        ],
+        "fromBlank": false,
+        "fromError": false,
+        "to": "Michael Ende"
+      },
+      {
+        "from": [
+          "Julio Cortazar",
+          "Julio Cortázar"
+        ],
+        "fromBlank": false,
+        "fromError": false,
+        "to": "Julio Cortázar"
+      }
+    ],
+    "description": "Editar celdas en masa en columna autor"
+  },
+  {
+    "op": "core/text-transform",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "titulo",
+    "expression": "value.toTitlecase()",
+    "onError": "keep-original",
+    "repeat": false,
+    "repeatCount": 10,
+    "description": "Transforma el texto de las celdas en la columna titulo usando la expresión value.toTitlecase()"
+  },
+  {
+    "op": "core/column-addition",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "baseColumnName": "anio",
+    "expression": "grel:if(value == null, \"FECHA NO INFORMADA\", \"FECHA PRESENTE\")",
+    "onError": "set-to-blank",
+    "newColumnName": "estado_fecha.",
+    "columnInsertIndex": 4,
+    "description": "Crear la columna estado_fecha. en el índice 4 basada en la columna anio usando la expresión grel:if(value == null, \"FECHA NO INFORMADA\", \"FECHA PRESENTE\")"
+  },
+  {
+    "op": "core/column-addition",
+    "engineConfig": {
+      "facets": [
+        {
+          "type": "list",
+          "name": "estado_fecha.",
+          "expression": "value",
+          "columnName": "estado_fecha.",
+          "invert": false,
+          "omitBlank": false,
+          "omitError": false,
+          "selection": [
+            {
+              "v": {
+                "v": "FECHA PRESENTE",
+                "l": "FECHA PRESENTE"
+              }
+            }
+          ],
+          "selectBlank": false,
+          "selectError": false
+        }
+      ],
+      "mode": "row-based"
+    },
+    "baseColumnName": "anio",
+    "expression": "grel:if(value == null, \"SIN FECHA\",\n  if(value.toNumber() < 1950, \"ANTERIOR A 1950\",\n    if(value.toNumber() < 2000, \"1950-1999\",\n      \"2000 EN ADELANTE\"\n    )\n  )\n)",
+    "onError": "set-to-blank",
+    "newColumnName": "periodo",
+    "columnInsertIndex": 4,
+    "description": "Crear la columna periodo en el índice 4 basada en la columna anio usando la expresión grel:if(value == null, \"SIN FECHA\",\n  if(value.toNumber() < 1950, \"ANTERIOR A 1950\",\n    if(value.toNumber() < 2000, \"1950-1999\",\n      \"2000 EN ADELANTE\"\n    )\n  )\n)"
+  },
+  {
+    "op": "core/recon",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "autor",
+    "config": {
+      "mode": "standard-service",
+      "service": "https://wikidata.reconci.link/en/api",
+      "identifierSpace": "http://www.wikidata.org/entity/",
+      "schemaSpace": "http://www.wikidata.org/prop/direct/",
+      "type": {
+        "id": "Q5",
+        "name": "human"
+      },
+      "autoMatch": true,
+      "batchSize": 10,
+      "columnDetails": [],
+      "limit": 0
+    },
+    "description": "Reconcile cells in column autor to type Q5"
+  },
+  {
+    "op": "core/recon-match-best-candidates",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "autor",
+    "description": "Emparejar cada celda con su mejor candidato de cotejo en la columna autor"
+  },
+  {
+    "op": "core/recon",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "autor",
+    "config": {
+      "mode": "standard-service",
+      "service": "https://wikidata.reconci.link/en/api",
+      "identifierSpace": "http://www.wikidata.org/entity/",
+      "schemaSpace": "http://www.wikidata.org/prop/direct/",
+      "type": {
+        "id": "Q5",
+        "name": "human"
+      },
+      "autoMatch": false,
+      "batchSize": 10,
+      "columnDetails": [],
+      "limit": 0
+    },
+    "description": "Reconcile cells in column autor to type Q5"
+  },
+  {
+    "op": "core/recon-judge-similar-cells",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "autor",
+    "similarValue": "Julio Cortázar",
+    "judgment": "matched",
+    "match": {
+      "id": "Q174210",
+      "name": "Julio Cortázar",
+      "types": [
+        "Q5"
+      ],
+      "score": 100
+    },
+    "shareNewTopics": false,
+    "description": "Emparejar el elemento Julio Cortázar (Q174210) para las celdas que contienen \"Julio Cortázar\" en la columna autor"
+  },
+  {
+    "op": "core/recon-judge-similar-cells",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "autor",
+    "similarValue": "Gabriel García Márquez",
+    "judgment": "matched",
+    "match": {
+      "id": "Q5878",
+      "name": "Gabriel García Márquez",
+      "types": [
+        "Q5"
+      ],
+      "score": 100
+    },
+    "shareNewTopics": false,
+    "description": "Emparejar el elemento Gabriel García Márquez (Q5878) para las celdas que contienen \"Gabriel García Márquez\" en la columna autor"
+  },
+  {
+    "op": "core/recon-judge-similar-cells",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "autor",
+    "similarValue": "Michael Ende",
+    "judgment": "matched",
+    "match": {
+      "id": "Q76498",
+      "name": "Michael Ende",
+      "types": [
+        "Q5"
+      ],
+      "score": 100
+    },
+    "shareNewTopics": false,
+    "description": "Emparejar el elemento Michael Ende (Q76498) para las celdas que contienen \"Michael Ende\" en la columna autor"
+  },
+  {
+    "op": "core/recon-judge-similar-cells",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "autor",
+    "similarValue": "Jorge Luis Borges",
+    "judgment": "matched",
+    "match": {
+      "id": "Q909",
+      "name": "Jorge Luis Borges",
+      "types": [
+        "Q5"
+      ],
+      "score": 100
+    },
+    "shareNewTopics": false,
+    "description": "Emparejar el elemento Jorge Luis Borges (Q909) para las celdas que contienen \"Jorge Luis Borges\" en la columna autor"
+  },
+  {
+    "op": "core/recon-judge-similar-cells",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "autor",
+    "similarValue": "Adolfo Bioy Casares",
+    "judgment": "matched",
+    "match": {
+      "id": "Q298035",
+      "name": "Adolfo Bioy Casares",
+      "types": [
+        "Q5"
+      ],
+      "score": 100
+    },
+    "shareNewTopics": false,
+    "description": "Emparejar el elemento Adolfo Bioy Casares (Q298035) para las celdas que contienen \"Adolfo Bioy Casares\" en la columna autor"
+  },
+  {
+    "op": "core/recon-judge-similar-cells",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "autor",
+    "similarValue": "Umberto Eco",
+    "judgment": "matched",
+    "match": {
+      "id": "Q12807",
+      "name": "Umberto Eco",
+      "types": [
+        "Q5"
+      ],
+      "score": 100
+    },
+    "shareNewTopics": false,
+    "description": "Emparejar el elemento Umberto Eco (Q12807) para las celdas que contienen \"Umberto Eco\" en la columna autor"
+  },
+  {
+    "op": "core/recon-judge-similar-cells",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "autor",
+    "similarValue": "Albert Camus",
+    "judgment": "matched",
+    "match": {
+      "id": "Q34670",
+      "name": "Albert Camus",
+      "types": [
+        "Q5"
+      ],
+      "score": 100
+    },
+    "shareNewTopics": false,
+    "description": "Emparejar el elemento Albert Camus (Q34670) para las celdas que contienen \"Albert Camus\" en la columna autor"
+  },
+  {
+    "op": "core/column-addition",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "baseColumnName": "autor",
+    "expression": "grel:if(value.contains(\",\"), \"FORMATO APELLIDO, NOMBRE\", \"REVISAR: SIN COMA\")",
+    "onError": "set-to-blank",
+    "newColumnName": "estado_formato",
+    "columnInsertIndex": 3,
+    "description": "Crear la columna estado_formato en el índice 3 basada en la columna autor usando la expresión grel:if(value.contains(\",\"), \"FORMATO APELLIDO, NOMBRE\", \"REVISAR: SIN COMA\")"
+  },
+  {
+    "op": "core/text-transform",
+    "engineConfig": {
+      "facets": [
+        {
+          "type": "list",
+          "name": "titulo",
+          "expression": "value",
+          "columnName": "titulo",
+          "invert": false,
+          "omitBlank": false,
+          "omitError": false,
+          "selection": [
+            {
+              "v": {
+                "v": "La Invencion De Morel",
+                "l": "La Invencion De Morel"
+              }
+            }
+          ],
+          "selectBlank": false,
+          "selectError": false
+        }
+      ],
+      "mode": "row-based"
+    },
+    "columnName": "titulo",
+    "expression": "grel:value.replace(\"Invencion\", \"Invención\")",
+    "onError": "keep-original",
+    "repeat": false,
+    "repeatCount": 10,
+    "description": "Transforma el texto de las celdas en la columna titulo usando la expresión grel:value.replace(\"Invencion\", \"Invención\")"
+  },
+  {
+    "op": "core/column-addition",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "baseColumnName": "id",
+    "expression": "grel:null",
+    "onError": "set-to-blank",
+    "newColumnName": "observaciones_control",
+    "columnInsertIndex": 1,
+    "description": "Crear la columna observaciones_control en el índice 1 basada en la columna id usando la expresión grel:null"
+  },
+  {
+    "op": "core/mass-edit",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "observaciones_control",
+    "expression": "value",
+    "edits": [
+      {
+        "from": [
+          ""
+        ],
+        "fromBlank": true,
+        "fromError": false,
+        "to": "Posible duplicación: existe otro registro con igual título, autor, año y editorial. Verificar si corresponden a ejemplares distintos o a una duplicación accidental. No eliminar ni fusionar hasta confirmar."
+      }
+    ],
+    "description": "Editar celdas en masa en columna observaciones_control"
+  }
+]
